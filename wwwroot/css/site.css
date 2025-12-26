@@ -1,0 +1,244 @@
+﻿html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+/* Giới hạn độ rộng tối đa để không bị bè ra trên màn hình 4K */
+.main-layout {
+    max-width: 1600px; /* Rộng hơn container thường (1320px) nhưng không full 100% */
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Sidebar dính (Sticky) - Quan trọng để lấp khoảng trống khi cuộn */
+.sidebar-sticky {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 90px; /* Cách top bằng chiều cao Navbar + 10px */
+    z-index: 1000;
+    height: calc(100vh - 100px); /* Chiều cao bằng màn hình trừ navbar */
+    overflow-y: auto; /* Nếu menu dài quá thì cho cuộn riêng */
+}
+
+    /* Ẩn thanh cuộn của sidebar cho đẹp (tùy chọn) */
+    .sidebar-sticky::-webkit-scrollbar {
+        width: 5px;
+    }
+
+    .sidebar-sticky::-webkit-scrollbar-thumb {
+        background-color: #f1f1f1;
+        border-radius: 10px;
+    }
+/* --- REACTION SYSTEM --- */
+
+/* Bao quanh nút Like để căn chỉnh */
+.reaction-wrapper {
+    position: relative;
+    display: inline-block;
+}
+
+.reaction-box {
+    display: none;
+    position: absolute;
+    bottom: 100%; /* Nằm ngay trên đầu nút */
+    left: 0;
+    background: white;
+    border-radius: 50px;
+    padding: 5px 10px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1), 0 1px 3px rgba(0,0,0,0.08);
+    border: 1px solid #eee;
+    z-index: 100;
+    white-space: nowrap;
+    animation: popUp 0.3s ease-out;
+    transform: translateY(-10px); 
+}
+
+    /* Lớp này sẽ lấp đầy khoảng trống giữa hộp và nút */
+    .reaction-box::after {
+        content: '';
+        position: absolute;
+        bottom: -15px; 
+        left: 0;
+        width: 100%;
+        height: 15px;
+        background: transparent; 
+    }
+
+/* Hiệu ứng hiện lên */
+@keyframes popUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.8);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Khi di chuột vào wrapper thì hiện box lên */
+.reaction-wrapper:hover .reaction-box {
+    display: flex;
+    gap: 10px;
+}
+
+/* Icon cảm xúc trong box */
+.reaction-icon {
+    font-size: 24px;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+    .reaction-icon:hover {
+        transform: scale(1.3) translateY(-5px); /* Phóng to khi chọn */
+    }
+
+/* Màu sắc cho từng loại icon (nếu dùng FontAwesome) */
+.react-like {
+    color: #0d6efd;
+}
+/* Xanh dương */
+.react-love {
+    color: #dc3545;
+}
+/* Đỏ */
+.react-haha, .react-wow, .react-sad {
+    color: #ffc107;
+}
+/* Vàng */
+.react-angry {
+    color: #fd7e14;
+}
+/* Cam đậm */
+.animate-fade-in {
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.cursor-pointer {
+    cursor: pointer;
+}
+
+.cursor-pointer:hover {
+    color: #0d6efd !important;
+}
+
+.bg-highlight {
+    animation: highlightFade 2s ease-out;
+}
+
+@keyframes highlightFade {
+    0% {
+        background-color: #e8f4ff;
+    }
+
+    100% {
+        background-color: transparent;
+    }
+}
+.hover-underline:hover {
+    text-decoration: underline !important;
+    color: #0d6efd !important; 
+}
+.hover-underline:hover {
+    text-decoration: underline !important;
+    color: #0d6efd !important; 
+    cursor: pointer;
+}
+
+.hover-scale:hover {
+    transform: scale(1.3);
+}
+
+.transition-transform {
+    transition: transform 0.2s;
+}
+
+.animate-pop-in {
+    animation: popIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@@keyframes popIn {
+    from {
+        opacity: 0;
+        transform: scale(0.8) translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+.profile-cover {
+    height: 250px;
+    background-color: #ced4da;
+    background-size: cover;
+    background-position: center;
+    border-radius: 0 0 10px 10px;
+    position: relative;
+}
+
+.profile-avatar-container {
+    position: absolute;
+    bottom: -50px;
+    left: 30px;
+}
+
+.profile-avatar {
+    width: 150px;
+    height: 150px;
+    border: 5px solid white;
+    object-fit: cover;
+}
+
+.hover-scale:hover {
+    transform: scale(1.2);
+    transition: 0.2s;
+}
+
+.cursor-pointer {
+    cursor: pointer;
+}
+
+.animate-fade-in {
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+@@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}

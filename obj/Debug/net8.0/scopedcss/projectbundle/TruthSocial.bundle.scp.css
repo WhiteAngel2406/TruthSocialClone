@@ -1,0 +1,147 @@
+/* _content/TruthSocial/Pages/Shared/_Layout.cshtml.rz.scp.css */
+/* Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
+for details on configuring this project to bundle and minify static web assets. */
+
+a.navbar-brand[b-rjjmfpilr1] {
+  white-space: normal;
+  text-align: center;
+  word-break: break-all;
+}
+
+a[b-rjjmfpilr1] {
+  color: #0077cc;
+}
+
+.btn-primary[b-rjjmfpilr1] {
+  color: #fff;
+  background-color: #1b6ec2;
+  border-color: #1861ac;
+}
+
+.nav-pills .nav-link.active[b-rjjmfpilr1], .nav-pills .show > .nav-link[b-rjjmfpilr1] {
+  color: #fff;
+  background-color: #1b6ec2;
+  border-color: #1861ac;
+}
+
+.border-top[b-rjjmfpilr1] {
+  border-top: 1px solid #e5e5e5;
+}
+.border-bottom[b-rjjmfpilr1] {
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.box-shadow[b-rjjmfpilr1] {
+  box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .05);
+}
+
+button.accept-policy[b-rjjmfpilr1] {
+  font-size: 1rem;
+  line-height: inherit;
+}
+
+.footer[b-rjjmfpilr1] {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  white-space: nowrap;
+  line-height: 60px;
+}
+/* _content/TruthSocial/Pages/Shared/_LoginLayout.cshtml.rz.scp.css */
+/* Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
+for details on configuring this project to bundle and minify static web assets. */
+
+a.navbar-brand[b-l87qv4qwn1] {
+  white-space: normal;
+  text-align: center;
+  word-break: break-all;
+}
+
+a[b-l87qv4qwn1] {
+  color: #0077cc;
+}
+
+.btn-primary[b-l87qv4qwn1] {
+  color: #fff;
+  background-color: #1b6ec2;
+  border-color: #1861ac;
+}
+
+.nav-pills .nav-link.active[b-l87qv4qwn1], .nav-pills .show > .nav-link[b-l87qv4qwn1] {
+  color: #fff;
+  background-color: #1b6ec2;
+  border-color: #1861ac;
+}
+
+.border-top[b-l87qv4qwn1] {
+  border-top: 1px solid #e5e5e5;
+}
+.border-bottom[b-l87qv4qwn1] {
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.box-shadow[b-l87qv4qwn1] {
+  box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .05);
+}
+
+button.accept-policy[b-l87qv4qwn1] {
+  font-size: 1rem;
+  line-height: inherit;
+}
+
+.footer[b-l87qv4qwn1] {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  white-space: nowrap;
+  line-height: 60px;
+}
+/* _content/TruthSocial/Pages/Shared/_LoginPartial.cshtml.rz.scp.css */
+/* Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
+for details on configuring this project to bundle and minify static web assets. */
+
+a.navbar-brand[b-m96zstaj0f] {
+  white-space: normal;
+  text-align: center;
+  word-break: break-all;
+}
+
+a[b-m96zstaj0f] {
+  color: #0077cc;
+}
+
+.btn-primary[b-m96zstaj0f] {
+  color: #fff;
+  background-color: #1b6ec2;
+  border-color: #1861ac;
+}
+
+.nav-pills .nav-link.active[b-m96zstaj0f], .nav-pills .show > .nav-link[b-m96zstaj0f] {
+  color: #fff;
+  background-color: #1b6ec2;
+  border-color: #1861ac;
+}
+
+.border-top[b-m96zstaj0f] {
+  border-top: 1px solid #e5e5e5;
+}
+.border-bottom[b-m96zstaj0f] {
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.box-shadow[b-m96zstaj0f] {
+  box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .05);
+}
+
+button.accept-policy[b-m96zstaj0f] {
+  font-size: 1rem;
+  line-height: inherit;
+}
+
+.footer[b-m96zstaj0f] {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  white-space: nowrap;
+  line-height: 60px;
+}

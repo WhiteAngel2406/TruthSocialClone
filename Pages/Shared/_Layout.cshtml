@@ -1,0 +1,237 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - TruthSocial</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/TruthSocial.styles.css" asp-append-version="true" />
+</head>
+
+@using Microsoft.AspNetCore.Identity
+@using TruthSocial.Model
+@using Microsoft.EntityFrameworkCore
+
+@inject TruthSocialDbContext _context
+@inject UserManager<User> UserManager
+
+@{
+        // --- 1. LOGIC LẤY DATA (USER & GROUP) ---
+        var currentUser = await UserManager.GetUserAsync(User);
+        var managedGroups = new List<Group>();
+        var joinedGroups = new List<Group>();
+
+        if (currentUser != null)
+        {
+                managedGroups = _context.Groups
+                        .Where(g => g.CreatorId == currentUser.Id)
+                        .OrderByDescending(g => g.CreatedAt)
+                        .ToList();
+
+                joinedGroups = _context.Groups
+                        .Where(g => g.CreatorId != currentUser.Id)
+                        .OrderByDescending(g => g.CreatedAt)
+                        .Take(5)
+                        .ToList();
+        }
+
+        // --- 2. LOGIC HIỂN THỊ MENU (ACTIVE CLASS) ---
+        string currentPage = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
+        string activeClass = "fw-bold text-primary bg-light";
+        string inactiveClass = "text-secondary";
+        string GetClass(string pageName) => currentPage.StartsWith(pageName, StringComparison.OrdinalIgnoreCase) ? activeClass : inactiveClass;
+
+        // --- 3. LOGIC HIỂN THỊ CỘT (SIDEBAR) ---
+        bool hideRightBar = ViewData["HideRightSidebar"] as bool? ?? false;
+        string mainColumnClass = hideRightBar ? "col-lg-9" : "col-lg-6";
+}
+
+<body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold" asp-page="/Index">TruthSocial</a>
+            <partial name="_LoginPartial" />
+        </div>
+        <li class="nav-item dropdown">
+            <a class="nav-link" href="#" id="notifDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="fa-solid fa-bell" style="font-size: 1.2rem;"></i>
+                <span id="notification-badge" class="position-absolute top-10 start-100 translate-middle badge rounded-pill bg-danger" style="display:none;">
+                    0
+                </span>
+            </a>
+
+            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="notifDropdown" style="width: 300px; max-height: 400px; overflow-y: auto;" id="notification-list">
+                <li><h6 class="dropdown-header">Thông báo</h6></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item text-center small" href="/Notifications">Xem tất cả</a></li>
+            </ul>
+        </li>
+    </nav>
+
+    <div class="container-fluid main-layout" style="margin-top: 80px;">
+        <div class="row justify-content-center">
+
+            @if (User.Identity.IsAuthenticated)
+            {
+                <div class="col-lg-2 col-md-3 d-none d-md-block">
+                    <div class="sidebar-sticky">
+                        <div class="card shadow-sm border-0">
+                            <div class="card-body p-0">
+                                <div class="list-group list-group-flush">
+
+                                    <a asp-page="/Index" class="list-group-item list-group-item-action border-0 py-3 @(currentPage == "/Index" ? activeClass : inactiveClass)">
+                                        <i class="fa-solid fa-house me-3"></i> Bảng tin
+                                    </a>
+
+                                    <a asp-page="/Profile/Profile" asp-route-id="@UserManager.GetUserId(User)" class="list-group-item list-group-item-action border-0 py-3 @GetClass("/Profile")">
+                                        <i class="fa-solid fa-user me-3"></i> Hồ sơ
+                                    </a>
+
+                                    <a href="#groupCollapse" data-bs-toggle="collapse" aria-expanded="false"
+                                       class="list-group-item list-group-item-action border-0 d-flex justify-content-between align-items-center">
+                                        <span><i class="fa-solid fa-users me-2"></i> Nhóm</span>
+                                        <i class="fa-solid fa-chevron-down text-muted" style="font-size: 0.8rem;"></i>
+                                    </a>
+
+                                    <div class="collapse" id="groupCollapse">
+                                        <div class="bg-light rounded-3 p-2 mt-1 ms-2 border-start border-3 border-primary">
+
+                                            <a href="/Groups/Create" class="btn btn-primary w-100 btn-sm fw-bold mb-3 shadow-sm text-white text-decoration-none">
+                                                <i class="fa-solid fa-plus me-1"></i> Tạo nhóm mới
+                                            </a>
+
+                                            @if (managedGroups != null && managedGroups.Any())
+                                            {
+                                                <div class="small text-uppercase text-muted fw-bold mb-2" style="font-size: 11px; letter-spacing: 0.5px;">
+                                                    Nhóm do bạn quản lý
+                                                </div>
+
+                                                <div class="list-group list-group-flush mb-3">
+                                                    @foreach (var group in managedGroups)
+                                                    {
+                                                        <a href="/Groups/Detail?id=@group.Id"
+                                                           class="list-group-item list-group-item-action border-0 bg-transparent p-1 px-2 mb-1 rounded small d-flex align-items-center text-truncate"
+                                                           title="@group.Name">
+                                                            <i class="fa-solid fa-shield-halved me-2 text-warning"></i>
+                                                            <span class="text-truncate fw-bold text-dark">@group.Name</span>
+                                                        </a>
+                                                    }
+                                                </div>
+                                            }
+
+                                            @if (joinedGroups != null && joinedGroups.Any())
+                                            {
+                                                <div class="small text-uppercase text-muted fw-bold mb-2" style="font-size: 11px; letter-spacing: 0.5px;">
+                                                    Đã tham gia
+                                                </div>
+
+                                                <div class="list-group list-group-flush">
+                                                    @foreach (var group in joinedGroups)
+                                                    {
+                                                        <a href="/Groups/Detail?id=@group.Id"
+                                                           class="list-group-item list-group-item-action border-0 bg-transparent p-1 px-2 mb-1 rounded small text-secondary text-truncate"
+                                                           title="@group.Name">
+                                                            <i class="fa-solid fa-circle me-2 text-secondary" style="font-size: 6px;"></i> @group.Name
+                                                        </a>
+                                                    }
+                                                </div>
+                                            }
+
+                                            @if ((managedGroups == null || !managedGroups.Any()) && (joinedGroups == null || !joinedGroups.Any()))
+                                            {
+                                                <span class="small text-muted fst-italic ps-2 d-block mb-2">Bạn chưa tham gia nhóm nào</span>
+                                            }
+
+                                            <hr class="my-2 opacity-25">
+                                            <a href="/Groups/Index" class="text-decoration-none small fw-bold text-primary d-block text-center mt-2">
+                                                Xem tất cả <i class="fa-solid fa-arrow-right ms-1"></i>
+                                            </a>
+
+                                        </div>
+                                    </div>
+                                    <a asp-page="/Messages/Index" class="list-group-item list-group-item-action border-0 py-3 @GetClass("/Messages")">
+                                        <i class="fa-solid fa-message me-3"></i> Tin nhắn
+                                    </a>
+
+                                    <a href="#" class="list-group-item list-group-item-action border-0 py-3 text-secondary">
+                                        <i class="fa-solid fa-bookmark me-3"></i> Đã lưu
+                                    </a>
+
+                                    <a asp-area="Identity" asp-page="/Account/Manage/Index" class="list-group-item list-group-item-action border-0 py-3 @(currentPage.Contains("/Account") ? activeClass : inactiveClass)">
+                                        <i class="fa-solid fa-gear me-3"></i> Cài đặt
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <div class="@mainColumnClass col-md-9">
+                @RenderBody()
+            </div>
+
+            @if (User.Identity.IsAuthenticated && !hideRightBar)
+            {
+                <div class="col-lg-3 d-none d-lg-block">
+                    <div class="sidebar-sticky">
+                        <div class="card shadow-sm border-0 mb-3">
+                            <div class="card-header bg-white fw-bold border-0 pb-0">Gợi ý kết bạn</div>
+                            <div class="card-body">
+                                <p class="text-muted small">Chưa có gợi ý nào.</p>
+                            </div>
+                        </div>
+                        <div class="card shadow-sm border-0 mb-3">
+                            <div class="card-header bg-white fw-bold border-0 pb-0">Xu hướng</div>
+                            <div class="card-body">
+                                <div class="mb-2"><small class="text-muted d-block">Công nghệ</small><span class="fw-bold">#DotNetCore</span></div>
+                                <div><small class="text-muted d-block">Đời sống</small><span class="fw-bold">#TruthSocial</span></div>
+                            </div>
+                        </div>
+                        <div class="small text-muted px-2">&copy; 2024 TruthSocial</div>
+                    </div>
+                </div>
+            }
+
+        </div>
+    </div>
+    <div id="chat-container" class="card shadow d-none" style="position: fixed; bottom: 0; right: 20px; width: 340px; z-index: 2000; border-radius: 10px 10px 0 0;">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center" style="cursor: pointer; border-radius: 10px 10px 0 0;">
+            <div class="d-flex align-items-center">
+                <i class="fa-regular fa-comments me-2"></i>
+                <span id="chat-header-name" class="fw-bold">Tin nhắn</span>
+            </div>
+            <button type="button" class="btn-close btn-close-white btn-sm" onclick="closeChat()"></button>
+        </div>
+
+        <div class="card-body p-0" style="background-color: #f0f2f5;">
+            <div id="chat-box-content" class="p-3" style="height: 320px; overflow-y: auto; display: flex; flex-direction: column;">
+                <div class="text-center text-muted small mt-5">Hãy bắt đầu cuộc trò chuyện...</div>
+            </div>
+        </div>
+
+        <div class="card-footer bg-white p-2">
+            <div class="input-group">
+                <input type="text" id="chat-input" class="form-control border-0 bg-light" placeholder="Nhập tin nhắn..." autocomplete="off">
+                <button class="btn btn-primary" onclick="sendMessage()">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/6.0.25/signalr.min.js"></script>
+
+    <script>
+        var myUserId = '@User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value';
+    </script>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

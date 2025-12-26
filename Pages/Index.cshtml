@@ -1,0 +1,802 @@
+﻿@page
+@using TruthSocial.Enum
+@model IndexModel
+@{
+    ViewData["Title"] = "Trang chủ";
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (User.Identity.IsAuthenticated)
+{
+    <div id="new-posts-alert"
+         class="d-none text-center mb-3 cursor-pointer animate-fade-in"
+         onclick="window.location.reload()">
+        <div class="d-inline-block bg-white shadow-sm border rounded-pill px-4 py-2 text-primary fw-bold hover-scale">
+            <i class="fa-solid fa-arrow-up-long me-2"></i> Có bài viết mới. Bấm để xem.
+        </div>
+    </div>
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <form method="post" enctype="multipart/form-data">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small mb-3" role="alert"></div>
+
+                <div class="d-flex mb-3">
+                    <img src="@(Model.CurrentUserAvatar ?? $"https://ui-avatars.com/api/?name={Model.CurrentUserFullName}&background=0D8ABC&color=fff")"
+                         class="rounded-circle me-2" width="40" height="40" style="object-fit: contain;">
+
+                    <div class="w-100">
+                        <textarea asp-for="PostInput.Content" class="form-control border-0 bg-light" rows="2"
+                                  placeholder="Bạn đang nghĩ gì thế @Model.CurrentUserFullName?"></textarea>
+
+                        <span asp-validation-for="PostInput.Content" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center border-top pt-2">
+                    <div>
+                        <label for="multiUpload" class="btn btn-sm btn-light text-primary rounded-pill">
+                            <i class="fa-solid fa-images"></i> Ảnh/Video
+                        </label>
+                        <input asp-for="PostInput.Files" type="file" id="multiUpload" class="d-none"
+                               multiple accept="image/*,video/*" onchange="previewMultiFiles(this)">
+
+                        <span asp-validation-for="PostInput.Files" class="text-danger small d-block"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-sm px-4 rounded-pill fw-bold">Đăng</button>
+                </div>
+
+                <div id="mediaPreviewContainer" class="mt-2 row g-2 d-none">
+                </div>
+            </form>
+        </div>
+    </div>
+}
+@if (Model.Posts != null && Model.Posts.Any())
+{
+    foreach (var post in Model.Posts)
+    {
+        <div class="card shadow-sm border-0 mb-3">
+
+            <div class="card-header bg-white border-0 d-flex align-items-center pt-3 pb-0">
+                <a asp-page="/Profile/Profile" asp-route-id="@post.AuthorId">
+                    <img src="@(post.AuthorAvatar ?? $"https://ui-avatars.com/api/?name={post.AuthorName}&background=random&color=fff")"
+                         class="rounded-circle me-2" width="40" height="40" alt="Avatar" style="object-fit: contain;">
+                </a>
+
+                <div class="d-flex flex-column justify-content-center">
+                    <h6 class="mb-0 fw-bold d-flex align-items-center flex-wrap">
+                        <a asp-page="/Profile/Profile" asp-route-id="@post.AuthorId"
+                           class="text-decoration-none text-dark hover-underline">
+                            @post.AuthorName
+                        </a>
+
+                        @if (post.GroupId != null)
+                        {
+                            <i class="fa-solid fa-caret-right mx-2 text-muted" style="font-size: 12px;"></i>
+                           <a asp-page="/Groups/Detail" asp-route-id="@post.GroupId" class="text-decoration-none text-dark hover-underline fw-bold">
+                            @post.GroupName
+                            </a>
+                            
+                        }
+                    </h6>
+
+                    <small class="text-muted" style="font-size: 11px;">
+                        @post.CreatedAt.AddHours(7).ToString("dd/MM/yyyy HH:mm")
+                        <span class="ms-1">
+                            @if (post.GroupId != null)
+                            {
+                                <i class="fa-solid fa-users" title="Nhóm"></i>
+                            }
+                            else
+                            {
+
+                                <i class="fa-solid fa-earth-americas" title="Công khai"></i>
+                            }
+                        </span>
+                    </small>
+                </div>
+
+                <div class="ms-auto dropdown">
+                    <button class="btn btn-link text-muted p-0" type="button" data-bs-toggle="dropdown">
+                        <i class="fa-solid fa-ellipsis"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end border-0 shadow">
+                        @if (post.AuthorId == Model.CurrentUserId) // Cần biến CurrentUserId trong Model
+                        {
+                            <li>
+                                <a class="dropdown-item" href="javascript:void(0)" onclick="openEditModal(@post.Id, '@Html.Raw(post.Content?.Replace("'", "\\'").Replace("\n", "\\n"))')">
+                                    <i class="fa-solid fa-pen me-2"></i> Chỉnh sửa bài viết
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item text-danger" href="javascript:void(0)" onclick="deletePost(@post.Id)">
+                                    <i class="fa-solid fa-trash me-2"></i> Xóa bài viết
+                                </a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li><a class="dropdown-item" href="#"><i class="fa-regular fa-flag me-2"></i> Báo cáo</a></li>
+                        }
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card-body">
+                @if (!string.IsNullOrEmpty(post.Content))
+                {
+                    <p class="card-text mb-2" style="white-space: pre-line; font-size: 15px; color: #050505; line-height: 1.5;">@post.Content</p>
+                }
+
+                @if (post.OriginalPostId != null)
+                {
+                    <div class="border rounded-3 p-3 mt-2 bg-light">
+                        <div class="d-flex align-items-center mb-2">
+                            <img src="@(post.OriginalAuthorAvatar ?? $"https://ui-avatars.com/api/?name={post.OriginalAuthorName}&background=random")"
+                                 class="rounded-circle me-2" width="32" height="32" style="object-fit: contain;">
+                            <div>
+                                <div class="fw-bold text-dark small">@post.OriginalAuthorName</div>
+                                <div class="text-muted" style="font-size: 10px;">
+                                    @(post.OriginalCreatedAt.HasValue? post.OriginalCreatedAt.Value.AddHours(7).ToString("dd/MM/yyyy HH:mm") : "")
+                                </div>
+                            </div>
+                        </div>
+
+                        <p class="small mb-2 text-dark">@post.OriginalContent</p>
+
+                        @if (post.OriginalMedias != null && post.OriginalMedias.Any())
+                        {
+                            <div class="overflow-hidden rounded-3 border">
+                                @{
+                                    var medias = post.OriginalMedias; var count = medias.Count;
+                                }
+
+                                @if (count == 1)
+                                {
+                                    var m = medias[0];
+                                    if (m.Type == "video")
+                                    {
+                                        <video src="@m.Url" controls class="w-100" style="max-height:300px; object-fit:cover;"></video>
+                                    }
+                                    else
+                                    {
+                                        <img src="@m.Url" class="w-100" style="max-height:300px; object-fit:cover;">
+                                    }
+                                }
+                                else
+                                {
+                                    <div class="row g-1">
+                                        @foreach (var m in medias.Take(2))
+                                        {
+                                            <div class="col-6">
+                                                <img src="@m.Url" class="w-100 h-100" style="object-fit:cover; height: 150px;">
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    @if (post.Medias != null && post.Medias.Any())
+                    {
+                        var count = post.Medias.Count;
+                        string gridClass = count == 1 ? "row-cols-1" : "row-cols-2";
+
+                        <div class="row g-1 mt-2 @gridClass">
+                            @for (int i = 0; i < count; i++)
+                            {
+                                if (i == 4) break;
+                                var media = post.Medias[i];
+
+                                if (i == 3 && count > 4)
+                                {
+                                    <div class="col position-relative">
+                                        <div style="height: 200px; width: 100%; position: relative;">
+                                            @if (media.Type == "video")
+                                            {
+                                                <video src="@media.Url" class="w-100 h-100 rounded" style="object-fit:cover;"></video>
+                                            }
+                                            else
+                                            {
+
+                                                <img src="@media.Url" class="w-100 h-100 rounded" style="object-fit:cover;">
+                                            }
+                                            <div class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-dark bg-opacity-50 text-white fw-bold fs-4 rounded pointer-event-none">
+                                                +@(count - 4)
+                                            </div>
+                                        </div>
+                                    </div>
+                                    break;
+                                }
+
+                                <div class="col">
+                                    @if (media.Type == "video")
+                                    {
+                                        <video src="@media.Url" controls class="w-100 rounded border" style="object-fit:cover; max-height: 400px; height: 100%"></video>
+                                    }
+                                    else
+                                    {
+                                        var heightStyle = count == 1 ? "max-height: 1000px;" : "height: 200px;";
+                                        <img src="@media.Url" class="w-100 rounded border" style="object-fit:cover; @heightStyle">
+                                    }
+                                </div>
+                            }
+                        </div>
+                    }
+                }
+            </div>
+
+            <div class="card-footer bg-white border-0 pt-0">
+                <hr class="mt-0 mb-2 text-muted opacity-25">
+                <div class="d-flex justify-content-between position-relative">
+
+                    <div class="reaction-wrapper flex-grow-1 me-1">
+                        <div class="reaction-box">
+                            <span class="reaction-icon" onclick="sendReaction(@post.Id, 1)">👍</span>
+                            <span class="reaction-icon" onclick="sendReaction(@post.Id, 2)">❤️</span>
+                            <span class="reaction-icon" onclick="sendReaction(@post.Id, 3)">😂</span>
+                            <span class="reaction-icon" onclick="sendReaction(@post.Id, 4)">😮</span>
+                            <span class="reaction-icon" onclick="sendReaction(@post.Id, 5)">😢</span>
+                            <span class="reaction-icon" onclick="sendReaction(@post.Id, 6)">😡</span>
+                        </div>
+
+                        <button class="btn btn-light w-100 text-muted border-0 py-1"
+                                id="btn-react-@post.Id"
+                                onclick="toggleDefaultLike(@post.Id)">
+
+                            @{
+                                // 1. Khởi tạo trạng thái mặc định (Chưa like)
+                                string iconHtml = "<i class='fa-regular fa-thumbs-up'></i> Thích";
+                                string colorClass = "text-muted"; // Màu xám
+
+                                // 2. Nếu đã like, tính toán icon và màu sắc
+                                if (post.MyReaction != null)
+                                {
+                                    switch (post.MyReaction)
+                                    {
+                                        case ReactionType.Like:
+                                            iconHtml = "<i class='fa-solid fa-thumbs-up'></i> Thích";
+                                            colorClass = "text-primary fw-bold"; break;
+                                        case ReactionType.Love:
+                                            iconHtml = "<i class='fa-solid fa-heart'></i> Yêu thích";
+                                            colorClass = "text-danger fw-bold"; break;
+                                        case ReactionType.Haha:
+                                            iconHtml = "<i class='fa-solid fa-face-laugh-squint'></i> Haha";
+                                            colorClass = "text-warning fw-bold"; break;
+                                        case ReactionType.Wow:
+                                            iconHtml = "<i class='fa-solid fa-face-surprise'></i> Wow";
+                                            colorClass = "text-warning fw-bold"; break;
+                                        case ReactionType.Sad:
+                                            iconHtml = "<i class='fa-solid fa-face-sad-tear'></i> Buồn";
+                                            colorClass = "text-warning fw-bold"; break;
+                                        case ReactionType.Angry:
+                                            iconHtml = "<i class='fa-solid fa-face-angry'></i> Phẫn nộ";
+                                            colorClass = "text-danger fw-bold"; break;
+                                    }
+                                }
+                            }
+
+                            <span id="react-label-@post.Id" class="@colorClass animate-fade-in">
+                                @Html.Raw(iconHtml)
+                            </span>
+
+                            <span class="ms-1 small" id="count-react-@post.Id">
+                                @(post.TotalReactions > 0 ? post.TotalReactions.ToString() : "")
+                            </span>
+                        </button>
+                    </div>
+
+                    <button class="btn btn-light flex-grow-1 ms-1 text-muted" onclick="toggleCommentSection(@post.Id)">
+                        <i class="fa-regular fa-comment me-1"></i> Bình luận
+                        <span class="ms-1 fw-bold" id="count-comment-@post.Id">
+                            @(post.TotalComments > 0 ? post.TotalComments.ToString() : "")
+                        </span>
+                    </button>
+
+                    <button class="btn btn-light flex-grow-1 ms-1 text-muted" onclick="sharePost(@post.Id)" id="btn-share-@post.Id">
+                        <i class="fa-solid fa-share me-1"></i> Share
+                        <span class="ms-1 fw-bold" id="count-share-@post.Id">
+                            @(post.TotalShares > 0 ? post.TotalShares.ToString() : "")
+                        </span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="card-footer bg-light border-0 py-3 d-none" id="comment-section-@post.Id">
+                <div class="d-flex align-items-start mb-3">
+                    <input type="hidden" id="reply-parent-id-@post.Id" value="">
+                    <div id="replying-to-box-@post.Id" class="small text-muted d-none ms-2 mb-1">
+                        Đang trả lời <span class="fw-bold" id="replying-to-name-@post.Id"></span>
+                        <a href="javascript:void(0)" onclick="cancelReply(@post.Id)" class="text-danger ms-1">✕ Hủy</a>
+                    </div>
+                </div>
+
+                <div class="comments-list" id="comments-list-@post.Id">
+                    <img src="@(Model.CurrentUserAvatar ?? "https://ui-avatars.com/api/?name=" + Model.CurrentUserFullName)"
+                         class="rounded-circle me-2" width="32" height="32" style="object-fit:cover;">
+
+                    <div class="w-100">
+                        <div class="bg-white rounded-3 border p-1 position-relative">
+                            <input type="text" class="form-control border-0 shadow-none"
+                                   id="input-comment-@post.Id"
+                                   placeholder="Viết bình luận..."
+                                   onkeydown="if(event.key === 'Enter') postComment(@post.Id)">
+
+                            <div id="cmt-img-preview-box-@post.Id" class="p-2 d-none position-relative">
+                                <button class="btn btn-sm btn-circle btn-secondary position-absolute top-0 start-0 m-1"
+                                        onclick="clearCommentImage(@post.Id)" style="width:20px;height:20px;padding:0;font-size:10px;">
+                                    ✕
+                                </button>
+                                <img id="cmt-img-preview-@post.Id" class="rounded border" style="max-height: 80px;">
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center px-2 pb-1 mt-1">
+                                <div class="d-flex gap-2 position-relative">
+                                    <label for="cmt-file-@post.Id" class="text-secondary cursor-pointer" title="Đính kèm ảnh">
+                                        <i class="fa-solid fa-camera"></i>
+                                    </label>
+                                    <input type="file" id="cmt-file-@post.Id" class="d-none" accept="image/*" onchange="previewCommentImage(this, @post.Id)">
+
+                                    <span class="text-secondary cursor-pointer" onclick="$('#emoji-picker-@post.Id').toggleClass('d-none')">
+                                        <i class="fa-regular fa-face-smile"></i>
+                                    </span>
+
+                                    <div id="emoji-picker-@post.Id" class="position-absolute bg-white border shadow-sm rounded p-2 d-none"
+                                         style="bottom: 100%; left: 0; width: 200px; z-index: 10;">
+                                        <div class="d-flex flex-wrap gap-2">
+                                            @foreach (var emo in new[] { "😀", "😂", "😍", "😭", "😡", "👍", "❤️", "🎉", "🔥", "💩" })
+                                            {
+                                                <span class="cursor-pointer fs-5" onclick="insertEmoji(@post.Id, '@emo')">@emo</span>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button class="btn btn-sm btn-primary rounded-pill px-3" onclick="postComment(@post.Id)">
+                                    <i class="fa-solid fa-paper-plane"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="comments-list mt-3" id="comments-list-@post.Id">
+                </div>
+            </div>
+        </div>
+    }
+}
+else
+{
+    <div class="text-center py-5">
+        <i class="fa-solid fa-newspaper fa-3x text-muted mb-3"></i>
+        <p class="text-muted">Chưa có bài viết nào. Hãy là người đầu tiên đăng bài!</p>
+    </div>
+}
+<div class="modal fade" id="editPostModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold">Chỉnh sửa bài viết</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="edit-post-id">
+                <textarea id="edit-post-content" class="form-control border-0 bg-light" rows="4" placeholder="Bạn muốn sửa gì?"></textarea>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-primary rounded-pill px-4" onclick="submitEditPost()">Lưu</button>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+
+    <script>
+        // --- 1. CÁC HÀM XỬ LÝ ẢNH & EMOJI ---
+        function previewImage(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    document.getElementById('imagePreview').src = e.target.result;
+                    document.getElementById('imagePreviewContainer').classList.remove('d-none');
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function clearImage() {
+            document.getElementById('imageUpload').value = "";
+            document.getElementById('imagePreviewContainer').classList.add('d-none');
+        }
+
+        function previewCommentImage(input, postId) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    $('#cmt-img-preview-' + postId).attr('src', e.target.result);
+                    $('#cmt-img-preview-box-' + postId).removeClass('d-none');
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+               function previewMultiFiles(input) {
+            var container = document.getElementById('mediaPreviewContainer');
+            container.innerHTML = '';
+
+            // Cấu hình giới hạn: 100MB 
+            const MAX_SIZE = 100 * 1024 * 1024;
+
+            if (input.files && input.files.length > 0) {
+
+                // KIỂM TRA DUNG LƯỢNG TRƯỚC
+                for (let i = 0; i < input.files.length; i++) {
+                    if (input.files[i].size > MAX_SIZE) {
+                        alert(`File "${input.files[i].name}" quá lớn! Vui lòng chọn file dưới 100MB.`);
+                        input.value = ""; // Xóa file đã chọn
+                        container.classList.add('d-none');
+                        return; // Dừng hàm
+                    }
+                }
+
+                // Nếu file OK thì hiển thị preview (Code cũ)
+                container.classList.remove('d-none');
+                Array.from(input.files).forEach(file => {
+                    // ... (Code vẽ ảnh/video cũ giữ nguyên) ...
+                });
+            } else {
+                container.classList.add('d-none');
+            }
+        }
+        function clearCommentImage(postId) {
+            $('#cmt-file-' + postId).val('');
+            $('#cmt-img-preview-box-' + postId).addClass('d-none');
+        }
+
+        function insertEmoji(postId, emoji) {
+            var input = $('#input-comment-' + postId);
+            input.val(input.val() + emoji);
+            $('#emoji-picker-' + postId).addClass('d-none');
+            input.focus();
+        }
+
+        // --- 2. HÀM TÍNH THỜI GIAN (TIME AGO) ---
+        function timeAgo(dateString) {
+            if (!dateString) return 'Vừa xong';
+                if (!dateString.endsWith("Z")) {
+            dateString += "Z";
+        }
+            const date = new Date(dateString);
+            const now = new Date();
+            const seconds = Math.floor((now - date) / 1000);
+
+            if (seconds < 60) return "Vừa xong";
+            
+            let interval = seconds / 31536000;
+            if (interval > 1) return Math.floor(interval) + " năm trước";
+            interval = seconds / 2592000;
+            if (interval > 1) return Math.floor(interval) + " tháng trước";
+            interval = seconds / 86400;
+            if (interval > 1) return Math.floor(interval) + " ngày trước";
+            interval = seconds / 3600;
+            if (interval > 1) return Math.floor(interval) + " giờ trước";
+            interval = seconds / 60;
+            if (interval > 1) return Math.floor(interval) + " phút trước";
+
+            return "Vừa xong";
+        }
+
+        // --- 3. HÀM XỬ LÝ REACTION (LIKE BÀI VIẾT) ---
+           function getReactionUI(typeId) {
+            switch (typeId) {
+                case 1: return { icon: 'fa-solid fa-thumbs-up', color: 'text-primary fw-bold', text: 'Thích' };
+                case 2: return { icon: 'fa-solid fa-heart', color: 'text-danger fw-bold', text: 'Yêu' };
+                case 3: return { icon: 'fa-solid fa-face-laugh-squint', color: 'text-warning fw-bold', text: 'Haha' };
+                case 4: return { icon: 'fa-solid fa-face-surprise', color: 'text-warning fw-bold', text: 'Wow' };
+                case 5: return { icon: 'fa-solid fa-face-sad-tear', color: 'text-warning fw-bold', text: 'Buồn' };
+                case 6: return { icon: 'fa-solid fa-face-angry', color: 'text-danger fw-bold', text: 'Phẫn nộ' };
+                default: return { icon: 'fa-regular fa-thumbs-up', color: 'text-muted', text: 'Thích' };
+            }
+        }
+
+        // 2. Gửi Reaction và Cập nhật giao diện 
+            function sendReaction(postId, typeId) {
+            // Ẩn popup cảm xúc ngay khi chọn
+            var popup = document.getElementById('reaction-box-' + postId); // Hoặc ID popup tương ứng
+            if(popup) popup.classList.add('d-none');
+
+            // Ẩn reaction-popup 
+            $('.reaction-box').hide();
+            setTimeout(() => $('.reaction-box').removeAttr('style'), 100); 
+
+            var token = $('input[name="__RequestVerificationToken"]').val();
+
+            $.ajax({
+                type: "POST",
+                url: "/Index?handler=React",
+                data: { postId: postId, type: typeId },
+                headers: { "RequestVerificationToken": token f
+                success: function (response) {
+                    if (response.success) {
+                        // A. CẬP NHẬT SỐ LƯỢNG
+                        var countSpan = $('#count-react-' + postId);
+                        if (response.newCount > 0) {
+                            countSpan.text(response.newCount);
+                        } else {
+                            countSpan.text('');
+                        }
+
+                        // B. CẬP NHẬT ICON VÀ MÀU SẮC
+                        var labelSpan = $('#react-label-' + postId);
+
+                        if (response.action === "removed") {
+                            // Trạng thái: Bỏ like -> Về màu xám
+                            labelSpan.attr('class', 'text-muted');
+                            labelSpan.html('<i class="fa-regular fa-thumbs-up"></i> Thích');
+                        } else {
+                            // Trạng thái: Đã like -> Lấy màu và icon từ Helper
+                            var ui = getReactionUI(response.reactionType);
+
+                            // Cập nhật class màu
+                            labelSpan.attr('class', ui.color + ' animate-fade-in');
+                            // Cập nhật icon + chữ
+                            labelSpan.html(`<i class="${ui.icon}"></i> ${ui.text}`);
+                        }
+                    }
+                },
+                error: function () {
+                    console.log("Lỗi kết nối server");
+                }
+            });
+        }
+
+        function toggleDefaultLike(postId) {
+            sendReaction(postId, 1);
+        }
+
+        // --- 4. HÀM XỬ LÝ BÌNH LUẬN (COMMENT) ---
+        
+        // Bật/Tắt khung bình luận & Load bình luận cũ
+               function toggleCommentSection(postId) {
+            var section = $('#comment-section-' + postId);
+            var list = $('#comments-list-' + postId);
+            var loader = $('#loading-cmt-' + postId); // Khai báo biến loader để dùng
+
+            if (section.hasClass('d-none')) {
+                section.removeClass('d-none');
+
+                // SỬA DÒNG NÀY: Chỉ đếm những thẻ có class 'comment-item'
+                if (list.find('.comment-item').length === 0) {
+
+                    loader.removeClass('d-none'); // Hiện loading lên
+
+                    $.ajax({
+                        url: '/Index?handler=LoadComments&postId=' + postId,
+                        type: 'GET',
+                        success: function(res) {
+                            loader.addClass('d-none'); // Ẩn loading khi xong
+
+                            if(res.success && res.data) {
+                                // Load comment cũ thì vẽ ra (false nghĩa là append xuống dưới)
+                                 res.data.forEach(cmt => renderComment(postId, cmt, false));
+                            }
+                        },
+                        error: function() {
+                            loader.addClass('d-none'); // Ẩn loading nếu lỗi
+                        }
+                    });
+                }
+            } else {
+                section.addClass('d-none');
+            }
+        }
+
+        // Cập nhật số lượng
+        function updateCommentCount(postId, change) {
+            var badge = $('#count-comment-' + postId);
+            var currentCount = parseInt(badge.text()) || 0;
+            var newCount = currentCount + change;
+            badge.text(newCount > 0 ? newCount : '');
+        }
+
+        // Vẽ bình luận ra màn hình
+        function renderComment(postId, cmt, isNew = true) {
+            // Chống trùng lặp
+            if ($('#cmt-item-' + cmt.id).length > 0) return;
+            var profileUrl = `/Profile/Profile/${cmt.userId}`;
+            var listId = '#comments-list-' + postId;
+            var dateStr = cmt.createdAt ? cmt.createdAt : new Date().toISOString();
+            var timeString = timeAgo(dateStr);
+             var marginClass = (cmt.parentId) ? "ms-5 border-start ps-3" : "";
+           
+            
+            // Xử lý thời gian
+            var dateStr = cmt.createdAt ? cmt.createdAt : new Date().toISOString();
+            var timeString = timeAgo(dateStr);
+
+            // Xử lý class nếu là Reply (giả sử có parentId)
+            var marginClass = (cmt.parentId) ? "ms-5 border-start ps-3" : "";
+                var imgHtml = '';
+        if (cmt.imageUrl) {
+            imgHtml = `<br><img src="${cmt.imageUrl}" class="mt-2 rounded border" style="max-height: 150px; width: auto;">`;
+        }
+             var html = `
+                 <div class="d-flex align-items-start mb-3 animate-fade-in ${marginClass}" id="cmt-item-${cmt.id}">
+
+                      <a href="${profileUrl}">
+                          <img src="${cmt.userAvatar || 'https://ui-avatars.com/api/?name=' + cmt.userName}"
+                               class="rounded-circle me-2" width="32" height="32" style="object-fit: cover;">
+                      </a>
+
+                      <div style="max-width: 90%;">
+                          <div class="bg-white p-2 px-3 rounded-4 shadow-sm border">
+                              <div class="fw-bold small">
+                                  <a href="${profileUrl}" class="text-decoration-none text-dark hover-underline">
+                                      ${cmt.userName}
+                                  </a>
+                              </div>
+
+                              <div class="text-dark">${cmt.content} ${imgHtml}</div>
+                          </div>
+
+                          <div class="ms-2 mt-1">
+                             <small class="text-muted" style="font-size: 11px;">${timeString}</small>
+                             <button class="btn btn-link text-muted p-0 ms-2 text-decoration-none" style="font-size: 11px;">Thích</button>
+                             <button class="btn btn-link text-muted p-0 ms-2 text-decoration-none" style="font-size: 11px;" onclick="setReply(${postId}, ${cmt.id}, '${cmt.userName}')">Phản hồi</button>
+                          </div>
+                      </div>
+                  </div>
+            `;
+
+            // Nếu là comment mới (vừa đăng) -> Prepend (Lên đầu)
+            // Nếu là comment cũ (load từ DB) -> Append (Xuống dưới)
+            if (isNew) $(listId).append(html);
+            else $(listId).append(html);
+
+            // Chỉ cập nhật số lượng khi vẽ comment MỚI (để tránh cộng dồn khi load comment cũ)
+            if (isNew){ 
+                updateCommentCount(postId, 1);
+                 $(listId).scrollTop($(listId)[0].scrollHeight);
+            }
+        }
+
+        // Chế độ Reply
+       function setReply(postId, commentId, userName) {
+            var input = $('#input-comment-' + postId);
+            input.val("@@" + userName + " "); 
+            
+            input.focus();
+            $('#reply-parent-id-' + postId).val(commentId);
+        }
+        // Gửi bình luận (AJAX)
+        function postComment(postId) {
+            var input = $('#input-comment-' + postId);
+            var content = input.val().trim();
+            var fileInput = $('#cmt-file-' + postId)[0].files[0];
+            
+            // Lấy parentId nếu có (cho tính năng reply)
+            var parentId = $('#reply-parent-id-' + postId).val(); 
+
+            if (!content && !fileInput) return;
+
+            var formData = new FormData();
+            formData.append('postId', postId);
+            formData.append('content', content);
+            if (fileInput) formData.append('image', fileInput);
+            if (parentId) formData.append('parentId', parentId);
+
+            var token = $('input[name="__RequestVerificationToken"]').val();
+            input.val('');
+            clearCommentImage(postId);
+            $('#reply-parent-id-' + postId).val('');
+
+            $.ajax({
+                type: "POST",
+                url: "/Index?handler=AddComment",
+                data: formData,
+                processData: false, contentType: false,
+                headers: { "RequestVerificationToken": token },
+                success: function (response) {
+                    if (response.success) {
+                        // Chỉ gọi hàm vẽ, không tự append
+                        renderComment(postId, response.data, true);
+                    } else {
+                        alert(response.message);
+                    }
+                },
+                error: function () { alert("Lỗi gửi bình luận"); }
+            });
+        }
+                // --- XÓA BÀI VIẾT ---
+        function deletePost(postId) {
+            if (!confirm("Bạn có chắc chắn muốn xóa bài viết này không? Hành động này không thể hoàn tác.")) return;
+
+            var token = $('input[name="__RequestVerificationToken"]').val();
+
+            $.ajax({
+                type: "POST",
+                url: "?handler=DeletePost",
+                data: { postId: postId },
+                headers: { "RequestVerificationToken": token },
+                success: function (res) {
+                    if (res.success) {
+                        window.location.reload();
+                    } else {
+                        alert(res.message);
+                    }
+                },
+                error: function() { alert("Lỗi kết nối server"); }
+            });
+        }
+
+        // --- SỬA BÀI VIẾT (Mở Modal) ---
+        function openEditModal(postId, content) {
+            $('#edit-post-id').val(postId);
+            $('#edit-post-content').val(content); // Điền nội dung cũ vào
+            var modal = new bootstrap.Modal(document.getElementById('editPostModal'));
+            modal.show();
+        }
+
+        // --- GỬI YÊU CẦU SỬA ---
+        function submitEditPost() {
+            var postId = $('#edit-post-id').val();
+            var content = $('#edit-post-content').val();
+            var token = $('input[name="__RequestVerificationToken"]').val();
+
+            $.ajax({
+                type: "POST",
+                url: "?handler=EditPost",
+                data: { postId: postId, newContent: content },
+                headers: { "RequestVerificationToken": token },
+                success: function (res) {
+                    if (res.success) {
+                        // Đóng modal và reload trang để thấy nội dung mới
+                        location.reload();
+                    } else {
+                        alert(res.message);
+                    }
+                }
+            });
+        }
+        // --- 5. SIGNALR (REALTIME) ---
+        var connection = new signalR.HubConnectionBuilder().withUrl("/postHub").build();
+
+        connection.on("ReceiveReaction", function (postId, newCount) {
+            var countSpan = document.getElementById("count-react-" + postId);
+            if (countSpan) {
+                countSpan.innerText = newCount;
+                countSpan.style.color = "red";
+                setTimeout(() => countSpan.style.color = "", 500);
+            }
+        });
+
+        connection.on("ReceiveComment", function (postId, cmt) {
+            renderComment(postId, cmt, true);
+        });
+         var myUserId = "@User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value";
+          connection.on("ReceiveNewPostNotification", function (authorId) {
+           
+                 if (authorId === myUserId) return;
+        // Nếu là người khác -> Hiện thông báo
+        var alertBox = document.getElementById('new-posts-alert');
+        alertBox.classList.remove('d-none');
+        document.title = "(1) Trang chủ - Có bài mới";
+         });
+        connection.start().catch(err => console.error(err.toString()));
+
+    </script>
+}

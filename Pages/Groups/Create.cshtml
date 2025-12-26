@@ -1,0 +1,98 @@
+﻿@page
+@model TruthSocial.Pages.Groups.CreateModel
+@{
+    ViewData["Title"] = "Tạo nhóm mới";
+    ViewData["HideRightSidebar"] = true;
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+
+            <a href="/Index" class="text-decoration-none text-muted small mb-3 d-inline-block">
+                <i class="fa-solid fa-arrow-left"></i> Quay lại bảng tin
+            </a>
+    
+            <form method="post" enctype="multipart/form-data">
+                <div class="card shadow-lg border-0 rounded-4">
+                    <div class="card-header bg-white border-0 pt-4 pb-0 px-4 text-center">
+                        <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                            <i class="fa-solid fa-users-viewfinder fa-2x"></i>
+                        </div>
+                        <h3 class="fw-bold">Tạo nhóm mới</h3>
+                        <p class="text-muted small">Kết nối những người có cùng đam mê</p>
+                    </div>
+
+                    <div class="card-body p-4">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger small"></div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Tên nhóm <span class="text-danger">*</span></label>
+                            <input asp-for="Input.Name" class="form-control form-control-lg rounded-3" placeholder="Ví dụ: Hội yêu mèo..." />
+                            <span asp-validation-for="Input.Name" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Mô tả</label>
+                            <textarea asp-for="Input.Description" class="form-control rounded-3" rows="3" placeholder="Mô tả mục đích hoạt động của nhóm..."></textarea>
+                            <span asp-validation-for="Input.Description" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold mb-2">Quyền riêng tư</label>
+
+                            <div class="border rounded-3 p-2">
+                                <div class="form-check p-2 ps-5 border-bottom">
+                                    <input class="form-check-input mt-2" type="radio" asp-for="Input.IsPrivate" value="false" id="privacyPublic" checked>
+                                    <label class="form-check-label cursor-pointer" for="privacyPublic">
+                                        <div class="fw-bold"><i class="fa-solid fa-earth-americas me-1 text-primary"></i> Công khai</div>
+                                        <div class="small text-muted">Bất kỳ ai cũng có thể nhìn thấy nhóm và bài viết.</div>
+                                    </label>
+                                </div>
+
+                                <div class="form-check p-2 ps-5">
+                                    <input class="form-check-input mt-2" type="radio" asp-for="Input.IsPrivate" value="true" id="privacyPrivate">
+                                    <label class="form-check-label cursor-pointer" for="privacyPrivate">
+                                        <div class="fw-bold"><i class="fa-solid fa-lock me-1 text-danger"></i> Riêng tư</div>
+                                        <div class="small text-muted">Chỉ thành viên mới nhìn thấy bài viết trong nhóm.</div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Ảnh bìa nhóm</label>
+                            <input asp-for="Input.CoverImage" type="file" class="form-control" accept="image/*" onchange="previewCover(this)">
+
+                            <div id="coverPreviewContainer" class="mt-2 d-none">
+                                <img id="coverPreview" src="#" class="w-100 rounded-3 shadow-sm" style="height: 150px; object-fit: cover;">
+                            </div>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg rounded-pill fw-bold">
+                                <i class="fa-solid fa-plus me-1"></i> Tạo nhóm ngay
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function previewCover(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('coverPreview').src = e.target.result;
+                    document.getElementById('coverPreviewContainer').classList.remove('d-none');
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+}
